@@ -1,0 +1,27 @@
+{% extends 'accounts/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Incident Reports</h2>
+    <a href="{% url 'report_create' %}" class="btn btn-primary mb-3">File a New Report</a>
+    <ul class="list-group">
+        {% for report in reports %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ report.title }}</strong> - {{ report.location }} 
+                <span class="badge bg-info text-dark">{{ report.status }}</span>
+            </div>
+            <div>
+                {% if user.role == 'security' or report.status == 'Pending' %}
+                    {% if user.role == 'security' %}
+                        <a href="{% url 'report_update' report.pk %}" class="btn btn-sm btn-warning">Update Status</a>
+                    {% endif %}
+                    <a href="{% url 'report_delete' report.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                {% endif %}
+            </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item">No reports found.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
