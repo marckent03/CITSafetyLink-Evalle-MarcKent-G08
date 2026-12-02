@@ -17,13 +17,14 @@ from dotenv import load_dotenv
 load_dotenv() 
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY')
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+DEBUG=os.getenv('DEBUG','True')=='True'
 ALLOWED_HOSTS = ['*']
 
 
