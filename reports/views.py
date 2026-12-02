@@ -1,10 +1,11 @@
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from .models import IncidentReport
 from .forms import IncidentReportForm
 
-# READ: List all reports (Users see their own, Security sees all)
+# READ: List all reports (Optimized with select_related)
 class ReportListView(LoginRequiredMixin, ListView):
     model = IncidentReport
     template_name = 'reports/report_list.html'
@@ -12,38 +13,40 @@ class ReportListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         user = self.request.user
-        # Make sure 'Security/Admin' matches exactly what is in your CustomUser role choices
+        # select_related prevents the N+1 query problem by joining the User table
         if user.role == 'security': 
-            return IncidentReport.objects.all().order_by('-created_at')
-        return IncidentReport.objects.filter(reporter=user).order_by('-created_at')
+            return IncidentReport.objects.select_related('reporter').all().order_by('-created_at')
+        return IncidentReport.objects.select_related('reporter').filter(reporter=user).order_by('-created_at')
 
 # CREATE: Submit a new report
-class ReportCreateView(LoginRequiredMixin, CreateView):
+class ReportCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView): # <--- Added SuccessMessageMixin
     model = IncidentReport
     form_class = IncidentReportForm
     template_name = 'reports/report_form.html'
     success_url = reverse_lazy('report_list')
+    success_message = "Incident report filed successfully!" # <--- Added
 
     def form_valid(self, form):
-        form.instance.reporter = self.request.user # Link to logged-in user
+        form.instance.reporter = self.request.user
         return super().form_valid(form)
 
 # UPDATE: Security/Admin can update the status
-class ReportUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class ReportUpdateView(LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, UpdateView): # <--- Added SuccessMessageMixin
     model = IncidentReport
-    fields = ['status'] # Only allow updating the status
+    fields = ['status']
     template_name = 'reports/report_form.html'
     success_url = reverse_lazy('report_list')
+    success_message = "Report status updated successfully!" # <--- Added
 
     def test_func(self):
-        # Only Security/Admin can update
         return self.request.user.role == 'security'
 
-# DELETE: Users can delete their own pending reports, Admin can delete anything
-class ReportDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+# DELETE: Users can delete their own pending reports
+class ReportDeleteView(LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, DeleteView): # <--- Added SuccessMessageMixin
     model = IncidentReport
     template_name = 'reports/report_confirm_delete.html'
     success_url = reverse_lazy('report_list')
+    success_message = "Report deleted successfully!" # <--- Added
 
     def test_func(self):
         report = self.get_object()
