@@ -18,6 +18,7 @@
                 <li{% if message.tags == 'error' %} class="error"{% else %} class="success"{% endif %}>
                     {{ message }}
                 </li>
+                <div class="alert alert-success">{{ message }}</div>
             {% endfor %}
         </ul>
     {% endif %}
