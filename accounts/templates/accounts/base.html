@@ -13,13 +13,13 @@
     <hr>
     <!-- Display Success/Error Messages -->
     {% if messages %}
-        <ul>
+        <div class="container mt-3">
             {% for message in messages %}
-                <li{% if message.tags == 'error' %} class="error"{% else %} class="success"{% endif %}>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ message }}
-                </li>
+                </div>
             {% endfor %}
-        </ul>
+        </div>
     {% endif %}
     {% block content %}{% endblock %}
 </body>
