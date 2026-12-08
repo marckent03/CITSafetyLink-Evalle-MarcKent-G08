@@ -51,12 +51,21 @@ class IncidentReportTests(TestCase):
         self.report.refresh_from_db()
         self.assertEqual(self.report.status, 'Resolved')
 
-    # 6. Student cannot view another student's report
-    def test_student_cannot_view_others_reports(self):
+    # 6. Student cannot view another student's PRIVATE report
+    def test_student_cannot_view_others_private_reports(self):
         other_student = CustomUser.objects.create_user(username='student2', password='password123', role='student')
         self.client.login(username='student2', password='password123')
         response = self.client.get(reverse('report_list'))
-        self.assertNotContains(response, 'Test Report') # Cannot see student1's report
+        self.assertNotContains(response, 'Test Report') # Cannot see student1's private report
+
+    # 6b. Student CAN view another student's PUBLIC report
+    def test_student_can_view_others_public_reports(self):
+        self.report.is_public = True
+        self.report.save()
+        other_student = CustomUser.objects.create_user(username='student2', password='password123', role='student')
+        self.client.login(username='student2', password='password123')
+        response = self.client.get(reverse('report_list'))
+        self.assertContains(response, 'Test Report') # Can see the public report
 
     # 7. Student can delete their own Pending report
     def test_student_can_delete_own_pending_report(self):
