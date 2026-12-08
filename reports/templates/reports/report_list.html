@@ -14,6 +14,15 @@
             <div>
                 <strong>{{ report.title }}</strong> - {{ report.location }} 
                 <span class="badge bg-info text-dark">{{ report.status }}</span>
+                
+                {% if report.is_public %}
+                    <span class="badge bg-success">Public</span>
+                {% else %}
+                    <span class="badge bg-secondary">Private</span>
+                {% endif %}
+                
+                <br>
+                <small class="text-muted">Reported by: {{ report.reporter.username }}</small>
             </div>
             <div>
                 {% if user.role == 'security' or report.status == 'Pending' %}

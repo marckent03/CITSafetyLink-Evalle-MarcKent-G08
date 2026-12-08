@@ -1,6 +1,7 @@
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
 from .models import IncidentReport
 from .forms import IncidentReportForm
@@ -13,10 +14,12 @@ class ReportListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         user = self.request.user
-        # select_related prevents the N+1 query problem by joining the User table
         if user.role == 'security': 
             return IncidentReport.objects.select_related('reporter').all().order_by('-created_at')
-        return IncidentReport.objects.select_related('reporter').filter(reporter=user).order_by('-created_at')
+        
+        return IncidentReport.objects.select_related('reporter').filter(
+            Q(reporter=user) | Q(is_public=True)
+        ).order_by('-created_at')
 
 # CREATE: Submit a new report
 class ReportCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView): # <--- Added SuccessMessageMixin
@@ -33,7 +36,7 @@ class ReportCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView): # <
 # UPDATE: Security/Admin can update the status
 class ReportUpdateView(LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, UpdateView): # <--- Added SuccessMessageMixin
     model = IncidentReport
-    fields = ['status']
+    fields = ['status', 'is_public']  # Allow security/admin to update status and visibility
     template_name = 'reports/report_form.html'
     success_url = reverse_lazy('report_list')
     success_message = "Report status updated successfully!" # <--- Added
