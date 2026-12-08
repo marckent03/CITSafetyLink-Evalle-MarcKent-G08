@@ -1,13 +1,21 @@
 {% extends 'accounts/base.html' %}
 {% load crispy_forms_tags %}
+
 {% block content %}
-<div class="container mt-5">
-    <h2>{% if form.instance.pk %}Update Report Status{% else %}File a Report{% endif %}</h2>
-    <form method="post">
-        {% csrf_token %}
-        {% crispy form %}
-        <button type="submit" class="btn btn-success">Save</button>
-        <a href="{% url 'report_list' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="mb-4">{% if form.instance.pk %}Update Report Status{% else %}File a Report{% endif %}</h2>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }} <!-- Changed to |crispy -->
+                    <button type="submit" class="btn btn-success mt-3">Save</button>
+                    <a href="{% url 'report_list' %}" class="btn btn-secondary mt-3">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
