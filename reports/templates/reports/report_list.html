@@ -8,33 +8,49 @@
             <a href="{% url 'report_create' %}" class="btn btn-primary">File a New Report</a>
         </div>
     </div>
-    <ul class="list-group">
+        <ul class="list-group shadow-sm">
         {% for report in reports %}
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-            <div>
-                <strong>{{ report.title }}</strong> - {{ report.location }} 
-                <span class="badge bg-info text-dark">{{ report.status }}</span>
-                
-                {% if report.is_public %}
-                    <span class="badge bg-success">Public</span>
-                {% else %}
-                    <span class="badge bg-secondary">Private</span>
-                {% endif %}
-                
-                <br>
-                <small class="text-muted">Reported by: {{ report.reporter.username }}</small>
-            </div>
-            <div>
-                {% if user.role == 'security' or report.status == 'Pending' %}
-                    {% if user.role == 'security' %}
-                        <a href="{% url 'report_update' report.pk %}" class="btn btn-sm btn-warning">Update Status</a>
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ report.title }}</strong> - {{ report.location }} 
+                    <span class="badge bg-info text-dark">{{ report.status }}</span>
+                    
+                    {% if report.is_public %}
+                        <span class="badge bg-success">Public</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Private</span>
                     {% endif %}
-                    <a href="{% url 'report_delete' report.pk %}" class="btn btn-sm btn-danger">Delete</a>
-                {% endif %}
+                    <br>
+                    <small class="text-muted">Reported by: {{ report.reporter.username }} on {{ report.created_at|date:"M d, Y" }}</small>
+                </div>
+                <div>
+                    {% if user.role == 'security' or report.reporter == user %}
+                        {% if user.role == 'security' %}
+                            <a href="{% url 'report_update' report.pk %}" class="btn btn-sm btn-warning">Update Status</a>
+                        {% endif %}
+                        {% if user.role == 'security' or report.status == 'Pending' %}
+                            <a href="{% url 'report_delete' report.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
             </div>
+            
+            <!-- NEW: Collapsible Description -->
+            <div class="mt-2">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#desc-{{ report.id }}" aria-expanded="false" aria-controls="desc-{{ report.id }}">
+                    Read Description
+                </button>
+                <div class="collapse mt-2" id="desc-{{ report.id }}">
+                    <div class="card card-body bg-light">
+                        {{ report.description }}
+                    </div>
+                </div>
+            </div>
+            
         </li>
         {% empty %}
-        <li class="list-group-item">No reports found.</li>
+        <li class="list-group-item text-center py-4">No reports found.</li>
         {% endfor %}
     </ul>
 </div>
